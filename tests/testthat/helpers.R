@@ -33,7 +33,9 @@ http_app <- function(wd = getwd()) {
       "/rhub.yaml",
       "/platforms.json",
       "/platforms2.json",
-      "/manifest.json"
+      "/manifest.json",
+      "/deprecated.txt",
+      "/deprecated-empty.txt"
     ),
     function(req, res) {
       yaml <- testthat::test_path("fixtures", basename(req$path))
