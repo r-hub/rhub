@@ -8,11 +8,21 @@ get_platforms <- function() {
     "RHUB_CONTAINERS_URL",
     "https://r-hub.github.io/containers/manifest.json",
   )
+  url_deprecated <- Sys.getenv(
+    "RHUB_DEPRECATED_URL",
+    "https://raw.githubusercontent.com/r-hub/containers/main/deprecated.txt"
+  )
   ret <- synchronise(when_all(
     async_cached_http_get(url_platforms),
-    async_cached_http_get(url_containers)
+    async_cached_http_get(url_containers),
+    async_cached_http_get(url_deprecated)
   ))
   ret
+}
+
+parse_deprecated <- function(txt) {
+  lines <- trimws(strsplit(txt, "\r?\n")[[1]])
+  lines[nzchar(lines) & !startsWith(lines, "#")]
 }
 
 #' List R-hub platforms
@@ -38,6 +48,7 @@ rhub_platforms <- function() {
   ret <- get_platforms()
   platforms <- jsonlite::fromJSON(ret[[1]])
   containers <- jsonlite::fromJSON(ret[[2]], simplifyVector = FALSE)$containers
+  deprecated <- parse_deprecated(ret[[3]])
 
   res <- data_frame(
     name = platforms[["name"]],
@@ -50,6 +61,13 @@ rhub_platforms <- function() {
     r_version = platforms[["r-version"]],
     os_name = NA_character_
   )
+
+  if (length(deprecated)) {
+    deprecated_tags <- paste0("ghcr.io/r-hub/containers/", deprecated, ":latest")
+    is_deprecated <- res$type == "container" &
+      (res$name %in% deprecated | res$container %in% c(deprecated, deprecated_tags))
+    res <- res[!is_deprecated, ]
+  }
 
   wcnt <- res$type == "container"
   cnt_tags <- vcapply(containers, "[[", "tag")

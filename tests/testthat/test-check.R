@@ -1,7 +1,8 @@
 test_that("rhub_check", {
   withr::local_envvar(
     RHUB_PLATFORMS_URL = http$url("/platforms.json"),
-    RHUB_CONTAINERS_URL = http$url("/manifest.json")
+    RHUB_CONTAINERS_URL = http$url("/manifest.json"),
+    RHUB_DEPRECATED_URL = http$url("/deprecated-empty.txt")
   )
 
   mockery::stub(rhub_check, "doctor_find_pat", "secret")

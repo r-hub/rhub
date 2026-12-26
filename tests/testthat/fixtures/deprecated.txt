@@ -1,0 +1,6 @@
+clang16
+clang17
+clang18
+gcc13
+intel
+ubuntu-gcc12
